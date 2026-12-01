@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert rows[1].index('0/1 done') == 37-2-len('0/1 done'), view
         assert 'Deploy' in rows[1] and '0/1 done' in rows[1], view
         for line in [row for row in rows if '^X Quit' in row or 'Spc Cycle' in row]: assert abs(len(line)-len(line.lstrip())-(37-len(line)))<=1, view
-        bar=next(i for i,line in enumerate(rows) if '^X Quit' in line);assert rows[bar].split()==['^X','Quit','^A','Add','^E','Edit'] and rows[bar+1].split()==['Spc','Cycle','↵','Link'],view
+        bar=next(i for i,line in enumerate(rows) if '^X Quit' in line);assert bar==12 and rows[bar].split()==['^X','Quit','^A','Add','^E','Edit'] and rows[bar+1].split()==['Spc','Cycle','↵','Link'],view
         def mouse():return tmux('display-message','-p','#{mouse_button_flag}#{mouse_standard_flag}').stdout.strip() not in ('00','0','')
         assert mouse()
         send('C-a');see('Add task');send('after #Hdr');see('› #aa','Insert');send('Tab');see('after #aa','Add task');send('#aa');see('Insert');send('Escape');see('Add task');send('Escape');see('Quit');assert path.read_text().count('after')==0

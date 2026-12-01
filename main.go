@@ -459,9 +459,9 @@ func (m *model) layout() (string, []int) {
 	}
 	if space > 0 {
 		content = append([]string{""}, content...)
-		if strings.TrimSpace(content[len(content)-1]) != "" {
-			content = append(content, "")
-		}
+	}
+	for len(content)+len(footer) < m.h {
+		content = append(content, "")
 	}
 	for _, l := range footer {
 		left := pad

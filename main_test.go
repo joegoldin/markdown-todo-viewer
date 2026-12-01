@@ -166,10 +166,13 @@ func TestCompactFooter(t *testing.T) {
 	if footer != "^X Quit  ^A Add  ^E Edit  Spc Cycle  ↵ Link" {
 		t.Fatal(lines)
 	}
-	for i, l := range lines {
-		if strings.Contains(l, "#aa Short") && len(lines)-i > 3 {
-			t.Fatal("footer separated from content", lines)
-		}
+	if len(lines) != 40 {
+		t.Fatal("footer not on last screen row", len(lines))
+	}
+	m.Update(tea.WindowSizeMsg{Width: 37, Height: 14})
+	lines = strings.Split(m.View(), "\n")
+	if len(lines) != 14 || !strings.Contains(lines[12], "^X Quit") || !strings.Contains(lines[13], "↵ Link") {
+		t.Fatal(lines)
 	}
 }
 
