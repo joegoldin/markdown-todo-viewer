@@ -24,7 +24,7 @@ func markup(s string, color bool) string {
 	return inline.ReplaceAllStringFunc(s, func(t string) string {
 		switch t[0] {
 		case '#':
-			return paint(t, "3;38;5;245", color)
+			return paint(t, "3;90", color)
 		case '`':
 			return paint(t[1:len(t)-1], "36", color)
 		case '[':
@@ -42,14 +42,14 @@ func renderLine(line string, width int, color bool) []string {
 	prefix := ""
 	body := line
 	if m := task.FindStringSubmatch(line); m != nil {
-		glyph, code := "□", "38;5;245"
+		glyph, code := "□", "90"
 		switch m[3] {
 		case "/":
 			glyph, code = "◩", "36"
 		case "x", "X":
 			glyph, code = "✓", "32"
 		}
-		prefix = m[1] + paint(glyph, code, color) + " " + paint(m[4], "3;38;5;245", color)
+		prefix = m[1] + paint(glyph, code, color) + " " + paint(m[4], "3;90", color)
 		body = markup(m[5], color)
 	} else if h := heading.FindString(line); h != "" {
 		body = paint(strings.TrimPrefix(line, h), "1", color)
