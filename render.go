@@ -38,6 +38,7 @@ func markup(s string, color bool) string {
 	})
 }
 func renderLine(line string, width int, color bool) []string {
+	line, owner := ownerOf(line)
 	line = strings.ReplaceAll(line, "\t", "    ")
 	prefix := ""
 	body := line
@@ -68,6 +69,17 @@ func renderLine(line string, width int, color bool) []string {
 		} else {
 			rows[i] = strings.Repeat(" ", pad) + rows[i]
 		}
+	}
+	if owner.id != "" {
+		badge := owner.label(width)
+		last := len(rows) - 1
+		gap := width - ansi.StringWidth(rows[last]) - ansi.StringWidth(badge)
+		if gap < 2 {
+			rows = append(rows, "")
+			last++
+			gap = width - ansi.StringWidth(badge)
+		}
+		rows[last] += strings.Repeat(" ", max(0, gap)) + paint(badge, "4;36", color)
 	}
 	return rows
 }

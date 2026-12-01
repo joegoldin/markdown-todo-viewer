@@ -11,6 +11,8 @@ type section struct {
 	row, end, level, done, total int
 	key, title                   string
 	closed                       bool
+	handoff                      bool
+	notes                        int
 }
 
 // Fold state is presentation only. Key by heading ancestry and occurrence, so
@@ -57,9 +59,18 @@ func (m *model) indexSections() {
 				}
 				root = s
 			}
+			s.handoff = strings.EqualFold(title, "Handoff notes")
+			s.closed = s.handoff
 			stack = append(stack, s)
 			m.sections[i] = s
 			continue
+		}
+		if strings.HasPrefix(line, "- ") || strings.HasPrefix(line, "* ") {
+			for _, s := range stack {
+				if s.handoff {
+					s.notes++
+				}
+			}
 		}
 		if t := task.FindStringSubmatch(line); t != nil {
 			for _, s := range stack {
@@ -117,6 +128,9 @@ func (s *section) render(width int, color bool) []string {
 	}
 	indent := strings.Repeat("  ", min(s.level-1, 3))
 	count := fmt.Sprintf("%d/%d done", s.done, s.total)
+	if s.handoff {
+		count = fmt.Sprintf("(%d)", s.notes)
+	}
 	lead := indent + mark
 	room := width - ansi.StringWidth(lead) - ansi.StringWidth(count) - 1
 	rows := strings.Split(ansi.Wrap(s.title, max(1, room), ""), "\n")

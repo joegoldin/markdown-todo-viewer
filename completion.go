@@ -70,6 +70,7 @@ func (m *model) matches() *suggestions {
 	}
 	s := &suggestions{start: start, end: end, token: token}
 	for _, line := range m.lines {
+		line, _ = ownerOf(line)
 		t := task.FindStringSubmatch(line)
 		if t == nil || t[4] == "" {
 			continue

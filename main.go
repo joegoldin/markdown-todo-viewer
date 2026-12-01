@@ -33,6 +33,7 @@ type model struct {
 	lines                  []string
 	row, w, h              int
 	color, editing, insert bool
+	badgeFocus             bool
 	prefix                 string
 	inNano                 bool
 	sel                    selection
@@ -50,6 +51,7 @@ type model struct {
 
 func (m *model) load(s string) {
 	m.sel = selection{}
+	m.badgeFocus = false
 	m.base = s
 	m.lines = split(s)
 	m.row = min(m.row, m.bottom())
@@ -187,6 +189,9 @@ func (m *model) mouseMode() tea.Cmd {
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	defer m.report()
 	switch v := msg.(type) {
+	case visitResult:
+		m.note = string(v)
+		return m, nil
 	case editResult:
 		m.inNano = false
 		if v.err != nil {
@@ -222,6 +227,21 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, poll()
 	case tea.MouseMsg:
 		if !m.editing && !m.inNano {
+			if v.Action == tea.MouseActionPress && v.Button == tea.MouseButtonLeft {
+				view, hits := m.layout()
+				if v.Y >= 0 && v.Y < len(hits) && (v.Y+1 >= len(hits) || hits[v.Y+1] != hits[v.Y]) {
+					o := m.owner(hits[v.Y])
+					line := ansi.Strip(strings.Split(view, "\n")[v.Y])
+					label := o.label(max(1, m.w-2))
+					end := ansi.StringWidth(line)
+					if o.id != "" && strings.HasSuffix(line, label) && v.X >= end-ansi.StringWidth(label) && v.X < end {
+						m.row = hits[v.Y]
+						m.sel = selection{}
+						return m, visitOwner(o)
+					}
+				}
+			}
+			m.badgeFocus = false
 			switch v.Button {
 			case tea.MouseButtonWheelUp:
 				m.sel = selection{}
@@ -298,6 +318,15 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.sel = selection{}
 		m.note = ""
+		if k == "tab" {
+			m.badgeFocus = !m.badgeFocus && m.owner(m.row).id != ""
+			return m, nil
+		}
+		if k == "enter" && m.badgeFocus {
+			m.badgeFocus = false
+			return m, visitOwner(m.owner(m.row))
+		}
+		m.badgeFocus = false
 		switch k {
 		case "ctrl+c", "ctrl+x":
 			return m, tea.Quit
@@ -402,6 +431,9 @@ func (m *model) layout() (string, []int) {
 	margin := strings.Repeat(" ", pad)
 	chip := func(key, label string) string { return paint(key, "7", m.color) + " " + label }
 	chips := []string{chip("^X", "Quit"), chip("^A", "Add"), chip("^E", "Edit"), chip("Spc", "Cycle"), chip("↵", "Link")}
+	if m.badgeFocus {
+		chips = []string{chip("↵", "Visit "+m.owner(m.row).name), chip("Tab", "Back")}
+	}
 	picker := m.matches()
 	picks := m.matchRows(picker, inner)
 	if m.editing {

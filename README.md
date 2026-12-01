@@ -52,3 +52,13 @@ Nix installs a `checklist-view` alias. Pi’s `/todos` can also use `PI_CHECKLIS
 ## LICENSE
 
 MIT. See [LICENSE](LICENSE).
+
+## Shared task owners
+
+An optional trailing comment tags a task without changing its checkbox or ID:
+
+```markdown
+- [/] #ab Test routing. <!-- pi-owner: id=FULL_INTERCOM_ID name=routing rex-block=block:00000000-0000-0000-0000-000000000000 -->
+```
+
+Click `π – routing`, or select the task and press Tab then Enter. The Pi integration resolves the full Intercom ID on demand; the recorded pane is only a hint. `/todos back` in the visited pane returns to the preview. Outside Rex, owners remain readable labels. Use `## Handoff notes` and one bullet per lasting decision; the section starts folded and shows a note count instead of task progress.
